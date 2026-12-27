@@ -13,6 +13,12 @@
   <img src="images/pilothouse.jpg" width="49%" alt="从驾驶室看灯塔港">
 </p>
 
+## 直接玩
+
+[在 B 站打开《潮汐邮局 · 白栖来信》](https://www.bilibili.com/toy/tidepost/index.html)。在标题画面选「白栖来信」，去花信岛看晚霞、去鲸落湾等晴天，或者去望星台追极光。三封信可以反复取，不会改变主线进度。
+
+想比一场就选「快邮挑战」→「挑战白栖」。试试在第一条航线「乘风第一班」跑进 **30.615 秒**，最后要鸣笛冲线。
+
 ## 上船
 
 - Windows x64 推荐下载完整压缩包，解压后打开 `Windows/潮汐邮局.exe`。请保留旁边的配置和运行库。程序未签名，需要 .NET Framework 4.8 和 Microsoft Edge WebView2。
