@@ -1,0 +1,25 @@
+* text=auto
+*.ts text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.mp4 binary
+*.ico binary
+*.webm binary
+*.json text eol=lf
+*.woff binary
+*.webp binary
+*.md text eol=lf
+*.py text eol=lf
+*.tpr binary
+*.txt text eol=lf
+*.js text eol=lf
+*.config text eol=lf
+*.cs text eol=lf
+*.csproj text eol=lf
+*.manifest text eol=lf
+*.svg text eol=lf

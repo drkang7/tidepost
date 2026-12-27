@@ -1,0 +1,42 @@
+{
+  "name": "tidepost",
+  "version": "1.1.0",
+  "description": "潮汐邮局 • TIDEPOST",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "test": "node --test --import tsx tests/*.test.ts",
+    "build": "node tools/build.mjs",
+    "build:inspect": "node tools/build.mjs --inspect",
+    "build:guide": "node tools/guide/build.mjs",
+    "build:windows": "node tools/windows.mjs",
+    "test:campaign": "node tools/accept.mjs --live --prod --all --images",
+    "test:mail": "node tools/accept-mail.mjs --prod",
+    "test:saves": "node tools/accept-saves.mjs",
+    "test:recovery": "node tools/restore-gpu.mjs",
+    "benchmark": "node tools/benchmark.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
+    "@fontsource-variable/noto-serif-sc": "^6.0.0",
+    "@fontsource/dm-mono": "^6.0.0",
+    "@fontsource/eb-garamond": "^6.0.0",
+    "@fontsource/lxgw-wenkai-mono-tc": "^6.0.0",
+    "@fontsource/ma-shan-zheng": "^6.0.0",
+    "@fontsource/zcool-xiaowei": "^6.0.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^24.0.0",
+    "@types/three": "0.180.0",
+    "esbuild": "^0.25.10",
+    "fflate": "^0.8.4",
+    "playwright-core": "^1.56.1",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2"
+  }
+}

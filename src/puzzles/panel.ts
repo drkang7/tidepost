@@ -1,0 +1,209 @@
+import {chartArt,positions,metals,screw,copperPipes,waterSources} from './engraving'
+import {type Mechanism,waveHeight,archiveSlots,bellLabels,bellPhrase,bellSymbols,bellTide,chartStars,edgesUsed,noteTarget,rotorTargets,starEdges,startStar,storyOrder} from './logic'
+import {el,button,tool,numeral,tag,postmark,esc} from '../ui/dom'
+import {icon,strokes} from '../ui/icons'
+import {ports} from '../content/world'
+
+const move=(n:number,label:string,inner:string,style='',cls='',done=false)=>`<button class="move ${cls}" data-act="part-${n}" data-n="${n}" aria-label="${esc(label)}" style="${style}"${done?' disabled':''}>${inner}</button>`
+const svg=(w:number,h:number,shapes:string,cls='')=>`<svg viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" class="diagram ${cls}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes}</svg>`
+const ticks=(n:number,x:number,y:number,from:number,to:number,major=0)=>{
+  return Array.from({length:n},(_,i)=>`<path d="M${x} ${y-from}v-${to-from+(major&&i%major===0?4:0)}" transform="rotate(${360*i/n} ${x} ${y})" stroke-width="${major&&i%major===0?1.8:1}" />`).join('')
+}
+function mill(board:number[]){
+  return `<div class="windmill-puzzle">${board.map((n,i)=>{
+    const k=rotorTargets[i],ok=n===k
+    const leaves=Array.from({length:4},(_,index)=>`<g transform="rotate(${90*index} 80 80)">
+    <path d="M80 80V32" stroke="#f2cd90" stroke-width="3.2"/><path d="M80 62l-15-27 15-11 5 13z" fill="${!index?'url(#mailRed)':'#f3dda4'}" stroke="#fff3cc" stroke-width="1.3"/>
+    <path d="M79 56l-9-20 9-6" stroke="${index?'#ad8153':'#b63622'}" stroke-width="1.2"/><path d="M71.3 46 82 41M68.47 40l14.16-6M75 52l6.25-2.88" stroke="${!index?'#ffcc89':'#a77341'}" stroke-width=".8" opacity=".79"/>
+    </g>`).join('')
+    const dial=svg(160,160,`<circle cx="80" cy="83" r="70" stroke="#07212d" stroke-width="2.9" fill="#091e21"/>
+    <circle cx="80" cy="80" r="68.6" stroke="url(#lanternBrass)" stroke-width="5.4" fill="url(#abyss)"/>
+    <circle cx="80" cy="80" r="65" stroke-width=".9" stroke="#ffe8b8"/>
+    <circle cx="80" cy="80" r="54.5" stroke="#88bdac77" stroke-width=".74" stroke-dasharray="2 4"/>
+    <g stroke="#80aca451" stroke-width=".74"><path d="M80 27v106M27 80h106M44 44l72 72m-72 0 72-72"/></g>
+    <g opacity=".59">${ticks(64,80,80,60,62.5,8)}</g>
+    <path d="M73 5h14l-7 13z" fill="#ffc96a" stroke="#ffdda1" transform="rotate(${k*45} 80 80)"/>
+    <g class="rotating" style="transform:rotate(${n*45}deg)">${leaves}</g>
+    <circle cx="80" cy="80" r="11.6" fill="url(#ivoryBrass)" stroke="#ffda96" stroke-width="1.4"/>
+    ${screw(80,80,6.8,n*45+20)}`)
+    return move(i,'第'+(i+1)+'架风车，第 '+(n+1)+' 格，目标 '+(k+1)+' 格，顺时针旋转',dial+`<span class="panel-index">${ok?icon('check',18):numeral(i+1)}</span>`,'','wind-dial'+(ok?' aligned':''))
+  }).join('')}</div>`
+}
+function bell(board:number[]){
+  return `<div class="bells-puzzle"><div class="tide-cards">${bellTide.map((h,j)=>{
+    const order=bellPhrase[h-1]
+    return `<div aria-label="${h} 号潮痕，${bellLabels[order]}字钟" class="tide-board ${h<=board.length?'used':''} ${h===board.length?'latest':''}" style="--height:${h*14}%">
+      <div class="tide-head">${icon(bellSymbols[order],21,1.9)}</div>
+      <div class="tide-lines"><div></div><div></div><div></div><div></div></div>
+      <div class="water"></div><b>${h}</b></div>`
+  }).join('')}</div><div class="cast-brass">${bellLabels.map((x,i)=>move(i,'敲'+x+'字钟',
+    svg(90,86,`<defs><linearGradient id="metal${i}"><stop stop-color="#a96b36"/><stop offset=".24" stop-color="#fce8ab"/><stop offset=".58" stop-color="#c78744"/><stop offset="1" stop-color="#865639"/></linearGradient></defs>
+    <circle cx="45" cy="8" r="6" stroke-width="4"/><circle cx="45" cy="72" r="8.5" fill="#e3a459" stroke="#84633d"/>
+    <path d="M15 60c10-8 5-25 11-36 7-15 31-15 38 0 6 11 1 28 11 36l2 6H13z" fill="url(#metal${i})" stroke-width="1.5"/>
+    <path d="M19 56h52M26 26h38" stroke="#794629" stroke-width="2.5"/>
+    <path d="M15 62h60M28 23h34" stroke="#ffe6a3" stroke-width="1.55"/>
+    <g stroke="#634729" stroke-width=".91" opacity=".83"><path d="M27 32l-4 20m6-20-4 20m38-20 4 20m-6-20 4 20"/></g>
+    <circle cx="45" cy="41" r="13" stroke-width="1.1" fill="#1b4447"/><g transform="translate(35.5 31.5) scale(.79)"><path d="${strokes[bellSymbols[i]]}" stroke="#ffecb2" stroke-width="1.7"/></g>`)
+    +`<span>${x}</span>`,'','bell-key')).join('')}</div>
+    <div class="echo-dots">${bellPhrase.map((b,i)=>`<i class="${board[i]!==undefined?'full':''}">${board[i]!==undefined?icon(bellSymbols[b],17):i+1}</i>`).join('')}</div></div>`
+}
+function garden(board:number[]){
+  const {inlet,roots}=waterSources(board)
+  return `<div class="garden-puzzle"><div class="water-source">${icon('wave',30)}<b></b></div>
+      <div class="pipe-grid">${board.map((mask,i)=>{
+        const openings=['上','右','下','左'].filter((_,j)=>mask&(1<<j)).join('、')
+        return move(i,`第 ${Math.floor(i/4)+1} 行第 ${i%4+1} 列，管口朝${openings}，${inlet.has(i)?'已通水':'无水'}`,
+          svg(60,60,copperPipes(mask,i,inlet.get(i))),'','pipe')
+      }).join('')}</div><div class="plants">${roots.map(on=>`<div class="plant ${on?'bloom':''}"><b></b>${icon(on?'garden':'sprout',29)}</div>`).join('')}</div></div>`
+}
+function waveplot(nums:number[]){
+  let result=''
+  for(let i=0;i<=430;i+=2){
+    const h=waveHeight(nums,i/430)
+    result+=(i===0?'M':'L')+(21+i)+' '+(68-h).toFixed(1)
+  }
+  return result
+}
+function whale(board:number[]){
+  const grid=Array.from({length:19},(_,i)=>`<path d="M${i*24+20} 12v112" />`).join('')+Array.from({length:5},(_,i)=>`<path d="M20 ${i*24+20}h432" />`).join('')
+  const plot=svg(472,136,`<rect width="471" height="135" x=".5" y=".5" rx="9" fill="url(#abyss)" stroke="#87cbbe56"/>
+    <g stroke="#6ba59d" opacity=".29">${grid}</g><path d="M20 68h432" stroke="#80b9ad" opacity=".4"/>
+    <path d="${waveplot(noteTarget)}" stroke="#ffdd93" stroke-dasharray="5 6" stroke-width="2.5"/>
+    <path d="${waveplot(board)}" stroke="#7be8ce" stroke-width="2.5" class="song-trace"/>
+    <path class="scan" d="M21 13v110" stroke="#a3f8ed" stroke-width="2" opacity=".5"/>
+    ${screw(9,9,2.2)}${screw(463,9,2.2)}${screw(9,127,2.2)}${screw(463,127,2.2)}`,'whaleplot')
+  const controls=['波高','间距','偏移'].map((name,i)=>{
+    const n=board[i]
+    return `<div class="dial-column ${n===noteTarget[i]?'tuned':''}">
+    <div>${move(i*2,name+'减小',icon('minus',17),'','dial-step',n===0)}
+    ${svg(66,66,`<g opacity=".68">${ticks(28,33,33,27,29)}</g>
+    <circle cx="33" cy="34" r="24.6" stroke="#04181b" fill="#081929"/>
+    <circle cx="33" cy="33" r="23.4" stroke="url(#lanternBrass)" stroke-width="3.2" fill="url(#celadon)"/>
+    <circle cx="33" cy="33" r="19" stroke="#ffeccb46" stroke-width=".85"/>
+    <g class="needle" style="transform:rotate(${(n-2)*57}deg)"><path d="M33 10v7" stroke="currentColor" stroke-width="3.8"/></g>
+    <text x="33" y="39" font-size="17" text-anchor="middle" font-family="TideMono" stroke="none" fill="currentColor">${n+1}</text>`).replace('<svg',`<svg data-knob="${i}"`)}
+    ${move(i*2+1,name+'增大',icon('plus',17),'','dial-step',n===4)}</div>
+    <span>${name}${n===noteTarget[i]?icon('check',14):''}</span></div>`
+  }).join('')
+  return `<div class="whale-puzzle">${plot}<div class="song-controls">${controls}</div></div>`
+}
+function stars(board:number[]){
+  const used=edgesUsed(board)
+  const lines=starEdges.map(([a,b],i)=>{
+    const [x,y]=chartStars[a],[u,v]=chartStars[b]
+    return `<path d="M${x} ${y}L${u} ${v}" class="${used.includes(i)?'drawn':''}"/>`
+  }).join('')
+  return `<div class="stars-puzzle">
+    ${svg(520,288,`<g class="chartfield"><circle cx="260" cy="145" r="131"/><circle cx="260" cy="145" r="83"/><path d="M0 145h520M260 0v288"/>
+    ${Array.from({length:59},(_,i)=>`<circle fill="currentColor" cx="${(i*81.721+46)%508}" cy="${(i*i*73+7)%280}" r="${i%3*.33+.5}"/>`).join('')}</g><g class="starpath">${lines}</g><path class="loose-thread" d="" stroke-dasharray="3 5" stroke="#fcd27e" stroke-width="2.55"/>`)}
+    ${chartStars.map(([x,y],i)=>move(i,`第 ${i+1} 号星`,icon('star',24,1.5)+`<b>${i+1}</b>`,
+      `left:${x/5.2}%;top:${y/2.88}%`,'starpoint '+(board.at(-1)===i||!board.length&&i===startStar?'current':board.includes(i)?'used':''))).join('')}
+      <small>${used.length} / ${starEdges.length}</small></div>`
+}
+function dawn(board:number[]){
+  const labels=['外环','中环','内环']
+  const rings=board.map((n,i)=>{
+    const r=109-31*i
+    const arc=2*Math.PI*r
+    const mark=n===0?'#8cf5d1':'#f9d896'
+    return `<g class="ring-group" style="transform:rotate(${n*45}deg)">
+      <circle r="${r}" cx="140" cy="140" stroke="#071f25" stroke-width="31"/>
+      <circle r="${r}" cx="140" cy="140" stroke="url(#lanternBrass)" stroke-width="25"/>
+      <circle r="${r}" cx="140" cy="140" stroke="${mark}" stroke-width="13" stroke-dasharray="${arc-15} 16" transform="rotate(${-90+430/r} 140 140)"/>
+      <circle r="${r}" cx="140" cy="140" stroke="#4a3e2c" stroke-width="9" stroke-dasharray="${arc-15} 16" transform="rotate(${-90+430/r} 140 140)"/>
+      <g stroke="#ffe19b" opacity=".65">${ticks(32,140,140,r-3,r+2,4)}</g>
+      <path d="M134 ${140-r-7}l6 12 6-12z" fill="${mark}" stroke="none"/>
+    </g>`
+  }).join('')
+  const face=svg(280,280,`<circle cx="140" cy="140" r="127" stroke="url(#lanternBrass)" fill="url(#abyss)" stroke-width="6"/>
+    <path d="M132 2h16l-8 12z" fill="#ffc562" stroke="#ffc562"/>${rings}
+    <path d="M140 15v102" stroke="#fff6df" stroke-width="1.65" stroke-dasharray="2 3"/>
+    <circle cx="140" cy="140" r="25" fill="url(#tunedPlate)" stroke-width="2.5"/><g transform="translate(126 126) scale(1.1667)" stroke-width="1.6"><path d="${strokes.key}"/></g>`)
+  return `<div class="dawn-puzzle"><div class="lock-face">${face}</div><div class="lock-buttons">${labels.map((x,i)=>move(i,'转动'+x,
+    `<span>${x}</span>${icon(board[i]===0?'check':'reset',18)}`,'',board[i]===0?'aligned':'')).join('')}</div></div>`
+}
+function home(board:number[]){
+  return `<div class="home-puzzle">
+    ${svg(520,296,chartArt(board))}
+    ${archiveSlots.map((idx,j)=>{
+      const p=ports[idx],visited=board.includes(j),pt=positions[j]
+      return move(j,p.name,icon(p.id,19)+`<span>${p.name}</span>`,`left:${pt[0]}%;top:${pt[1]}%;`,'route-stop'+(visited?' lit':''),visited)
+    }).join('')}
+  </div>`
+}
+
+const renderers={mill,bell,garden,whale,stars,dawn,home}
+export function panel(m:Mechanism){
+  const port=ports.find(p=>p.id===m.id)!
+  return `<section class="mechanism active-pointer" aria-label="${m.note.name}">
+    <div class="case" style="--salt:${port.ink}" data-case="${m.id}">
+      <header class="case-head"><div class="case-meta">${tag('灯室  /  '+numeral(ports.indexOf(port)+1))}
+        <span>${icon(m.id,21)} ${port.name}</span></div>
+        ${tool('quitPuzzle','回到码头','close','dark','Esc')}
+      </header>
+      <div class="case-title"><h2>${m.note.name}</h2><p>${m.note.instruction}</p></div>
+      <div class="instrument" id="instrument"></div>
+      ${metals}
+      <div id="puzzle-notice" class="mechanism-text" role="status">${m.note.intro}</div>
+      <div class="mechanism-foot">
+        <div>${button('undo','撤销','undo','link-btn')+button('reset','复原','reset','link-btn')}</div>
+        <div>${button('hint','提示','stars','line-btn')+button('assist','请邮票帮忙','cat','solid-btn')}</div>
+      </div>
+    </div>
+  </section>`
+}
+// Preserve the pressed element, pointer target and keyboard focus across
+// state changes. Replacing a touched SVG on pointerdown can cause mobile
+// browsers to lose touchend and swallow the following unrelated tap.
+function reconcile(live:Node,model:Node){
+  if(live.isEqualNode(model))return
+  if(live.nodeType===Node.TEXT_NODE){live.nodeValue=model.nodeValue;return}
+  if(live instanceof Element&&model instanceof Element){
+    for(const {name} of Array.from(live.attributes))if(!model.hasAttribute(name))live.removeAttribute(name)
+    for(const {name,value} of Array.from(model.attributes))if(live.getAttribute(name)!==value)live.setAttribute(name,value)
+  }
+  const wanted=Array.from(model.childNodes)
+  for(const [i,newNode] of wanted.entries()){
+    const oldNode=live.childNodes[i]
+    if(!oldNode)live.appendChild(newNode)
+    else if(oldNode.nodeName!==newNode.nodeName||oldNode.nodeType!==newNode.nodeType)live.replaceChild(newNode,oldNode)
+    else reconcile(oldNode,newNode)
+  }
+  while(live.childNodes.length>wanted.length)live.lastChild!.remove()
+}
+export function drawPanel(m:Mechanism,message='',suggest=-1,animate=-1) {
+  const holder=el('instrument')
+  const was=holder.querySelector<HTMLElement>(':focus')?.dataset.n
+  const priorWave=holder.querySelector('.song-trace')?.getAttribute('d')
+  const previous=Array.from(holder.querySelectorAll<SVGGElement>('.rotating,.ring-group,.needle')).map(n=>n.style.transform)
+  const updated=document.createElement('template')
+  updated.innerHTML=renderers[m.id](m.board)
+  reconcile(holder,updated.content)
+  if(was!==undefined)holder.querySelector<HTMLElement>(`[data-n="${was}"]`)?.focus({preventScroll:true})
+  if(animate>=0&&!document.documentElement.classList.contains('no-motion')){
+    const wave=holder.querySelector('.song-trace')
+    if(wave&&priorWave){
+      const next=wave.getAttribute('d')
+      if(next&&next!==priorWave)wave.animate([{d:`path("${priorWave}")`},{d:`path("${next}")`}],{duration:233,easing:'ease-out'})
+    }
+    for(const [i,part]of Array.from(holder.querySelectorAll<SVGGElement>('.rotating,.ring-group,.needle')).entries()){
+      if(previous[i]&&previous[i]!==part.style.transform){
+        const angle=parseFloat(part.style.transform.slice(7))
+        const diff=m.id==='whale'?angle-parseFloat(previous[i].slice(7)):m.id==='dawn'&&i!==animate?-45:45
+        part.animate([{transform:`rotate(${angle-diff}deg)`},{transform:part.style.transform}],{duration:340,easing:'cubic-bezier(.23,.78,.28,1.15)'})
+      }
+    }
+    const part=holder.querySelector<HTMLElement>(`[data-n="${animate}"]`)
+    if((m.id==='bell'||m.id==='stars')&&part)void part.offsetWidth
+    if(m.id==='bell')part?.classList.add('reverberate')
+    if(m.id==='stars')part?.classList.add('star-tap')
+    if(m.id==='home')part?.classList.add('dock-tap')
+    if(m.id==='bell')part?.querySelector('svg')?.animate([{transform:'rotate(-13deg)'},{transform:'rotate(9deg)'},{transform:'rotate(-5deg)'},{transform:'none'}],350)
+    if(m.id==='garden')part?.querySelector('svg')?.animate([{transform:'rotate(-90deg)'},{transform:'none'}],180)
+  }
+  if(suggest>=0)holder.querySelector(`[data-n="${suggest}"]`)?.classList.add('suggest')
+  document.querySelector<HTMLButtonElement>('[data-act="undo"]')!.disabled=m.undoStack.length===0
+  el('puzzle-notice').textContent=m.done?m.note.result:message||m.note.intro
+  el('puzzle-notice').classList.toggle('active',!!message||m.done)
+  holder.classList.toggle('solved',m.done)
+}

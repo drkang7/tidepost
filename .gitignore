@@ -1,0 +1,9 @@
+node_modules/
+.local/
+artifacts/
+dist/
+proof/
+*.log
+.env*
+*.tsbuildinfo
+.DS_Store

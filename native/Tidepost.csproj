@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+ <PropertyGroup>
+  <Configuration>Release</Configuration>
+  <OutputType>WinExe</OutputType>
+  <PlatformTarget>x64</PlatformTarget>
+  <RootNamespace>Tidepost</RootNamespace>
+  <AssemblyName>潮汐邮局</AssemblyName>
+  <OutputPath>..\artifacts\windows\</OutputPath>
+  <IntermediateOutputPath>..\artifacts\obj\</IntermediateOutputPath>
+  <BaseIntermediateOutputPath>..\artifacts\obj\</BaseIntermediateOutputPath>
+  <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+  <TargetFrameworkRootPath Condition="Exists('..\.local\net48\sdk\build\.NETFramework\v4.8\RedistList\FrameworkList.xml')">$(MSBuildProjectDirectory)\..\.local\net48\sdk\build\</TargetFrameworkRootPath>
+  <ApplicationIcon>Tidepost.ico</ApplicationIcon>
+  <ApplicationManifest>tidepost.manifest</ApplicationManifest>
+  <CodePage>65001</CodePage>
+  <Optimize>true</Optimize>
+  <Game Condition=" '$(Game)' == '' ">..\dist\潮汐邮局.html</Game>
+  <WebViewSdk Condition=" '$(WebViewSdk)' == '' ">..\.local\webview\sdk</WebViewSdk>
+ </PropertyGroup>
+ <ItemGroup>
+  <Reference Include="System"/>
+  <Reference Include="System.Core"/>
+  <Reference Include="System.Drawing"/>
+  <Reference Include="System.Windows.Forms"/>
+  <Reference Include="Microsoft.Web.WebView2.Core">
+    <HintPath>$(WebViewSdk)\lib\net462\Microsoft.Web.WebView2.Core.dll</HintPath>
+    <Private>False</Private>
+  </Reference>
+  <EmbeddedResource Include="$(Game)"><LogicalName>Tidepost.Game</LogicalName></EmbeddedResource>
+  <Compile Include="Tidepost.cs"/>
+  <None Include="App.config"/>
+  <Content Include="$(WebViewSdk)\lib\net462\Microsoft.Web.WebView2.Core.dll"><Link>Tidepost.runtime\Microsoft.Web.WebView2.Core.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  <Content Include="$(WebViewSdk)\runtimes\win-x64\native\WebView2Loader.dll"><Link>Tidepost.runtime\WebView2Loader.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  <Content Include="$(WebViewSdk)\LICENSE.txt"><Link>Tidepost.runtime\LICENSE.txt</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  <Content Include="$(WebViewSdk)\NOTICE.txt"><Link>Tidepost.runtime\NOTICE.txt</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+ </ItemGroup>
+ <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets"/>
+</Project>
